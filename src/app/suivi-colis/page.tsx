@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Watermark } from "@/components/Logo";
+import { isSupabaseConfigured } from "@/lib/supabase";
 
 const STEPS: { key: string; label: (p: Tracked) => string }[] = [
   { key: "depose", label: (p) => `Déposé à ${p.from_city}` },
@@ -74,6 +75,15 @@ export default function SuiviColisPage() {
             required
           />
           <button disabled={loading} className="btn-accent w-full disabled:opacity-50">{loading ? "Recherche…" : "Suivre mon colis"}</button>
+          {!isSupabaseConfigured() && (
+            <button
+              type="button"
+              onClick={() => { setReference("NZK-C-4K7P2Q"); setPhone4("4821"); }}
+              className="w-full text-sm text-accent-800 underline"
+            >
+              Démonstration : remplir avec un colis d&apos;exemple
+            </button>
+          )}
         </form>
 
         {error && <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}

@@ -38,6 +38,7 @@ export default function PaiementPage() {
     agency_name?: string;
     agency_city?: string;
     accounts: { provider: "mtn" | "airtel"; number: string; holder_name: string; is_demo?: boolean }[];
+    demo_site?: boolean;
   } | null>(null);
 
   useEffect(() => {
@@ -191,7 +192,10 @@ export default function PaiementPage() {
       {payInfo?.accounts.some((a) => a.is_demo) && (
         <div className="card mb-6 border-2 border-dashed border-red-400 bg-red-50 text-red-800">
           <p className="font-bold">MODE DÉMONSTRATION — comptes de test</p>
-          <p className="text-sm mt-1">Visible uniquement par l&apos;administrateur connecté. N&apos;envoyez pas d&apos;argent réel : saisissez une référence fictive pour la démonstration.</p>
+          <p className="text-sm mt-1">
+            {payInfo.demo_site ? "Ce site est une démonstration. " : "Visible uniquement par l'administrateur connecté. "}
+            N&apos;envoyez pas d&apos;argent réel : saisissez un code de transaction fictif (par exemple DEMO1234).
+          </p>
         </div>
       )}
       {payInfo?.status === "agence_a_choisir" && (

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient, optionalAgent, clientHash } from "@/lib/api-auth";
 import { bookingErrorMessage } from "@/lib/booking-errors";
+import { demoTakenSeats } from "@/lib/demo";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const SEAT = /^[A-Z]\d{1,2}$/;
@@ -18,7 +19,14 @@ export async function POST(req: NextRequest, { params }: { params: { tripId: str
     return NextResponse.json({ success: false, message: "Demande invalide." }, { status: 400 });
   }
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+  if (!supabase) {
+    // Démonstration : rien n'est enregistré ; un siège déjà vendu reste refusé
+    const taken = demoTakenSeats(params.tripId);
+    if (!taken) return NextResponse.json({ success: false, message: "Départ introuvable." }, { status: 404 });
+    const seat = seats.find((x) => taken.includes(x));
+    if (seat) return NextResponse.json({ success: false, seat, code: "SIEGE_PRIS", message: bookingErrorMessage("SIEGE_PRIS") }, { status: 409 });
+    return NextResponse.json({ success: true, demo: true, seats, expiresAt: new Date(Date.now() + 15 * 60_000).toISOString() });
+  }
 
   // Limite par appareil (10 sièges bloqués par départ) — sauf personnel connecté (vente au guichet)
   const staff = await optionalAgent(req);
@@ -45,10 +53,11 @@ export async function DELETE(req: NextRequest, { params }: { params: { tripId: s
     return NextResponse.json({ success: false, message: "Demande invalide." }, { status: 400 });
   }
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+  if (!supabase) return NextResponse.json({ success: true, demo: true });
 
   for (const seat of seats) {
     await supabase.rpc("nzk_release_seat", { p_trip: params.tripId, p_seat: seat, p_token: token });
   }
   return NextResponse.json({ success: true });
 }
+

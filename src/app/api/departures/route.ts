@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
+import { demoDepartures } from "@/lib/demo";
+import { cityName as demoCityName } from "@/lib/cities";
 
 // Départs réels pour une recherche (lignes actives configurées dans l'admin)
 export async function GET(req: NextRequest) {
@@ -12,7 +14,10 @@ export async function GET(req: NextRequest) {
   }
 
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+  if (!supabase) {
+    // Site non relié à la base : départs de démonstration
+    return NextResponse.json({ success: true, demo: true, from, to, fromName: demoCityName(from), toName: demoCityName(to), date, departures: demoDepartures(from, to, date) });
+  }
 
   const { data, error } = await supabase.rpc("nzk_get_departures", { p_from: from, p_to: to, p_date: date });
   if (error) {

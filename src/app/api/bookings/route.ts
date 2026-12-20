@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient, optionalAgent, clientHash } from "@/lib/api-auth";
 import { bookingErrorMessage } from "@/lib/booking-errors";
 import { normalizePhone } from "@/lib/phone";
+import { demoCreateBooking } from "@/lib/demo";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -15,7 +16,6 @@ export async function POST(req: NextRequest) {
   }
 
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
 
   // Téléphones : format unique +242XXXXXXXXX, numéros invalides refusés
   const customerPhone = normalizePhone(body.customerPhone);
@@ -32,6 +32,17 @@ export async function POST(req: NextRequest) {
     phone: p?.phone ? normalizePhone(p.phone) : "",
     seat: String(p?.seat ?? "").slice(0, 4),
   }));
+
+  if (!supabase) {
+    // Site non relié à la base : billet de démonstration, rien n'est enregistré
+    const demo = demoCreateBooking({
+      tripId: String(body.tripId), from: String(body.from ?? ""), to: String(body.to ?? ""),
+      fromTerminal: body.fromTerminal ? String(body.fromTerminal) : null, toTerminal: body.toTerminal ? String(body.toTerminal) : null,
+      passengers: passengers.map((p: { full_name: string; seat: string }) => ({ full_name: p.full_name, seat: p.seat })),
+    });
+    if (!demo.ok) return NextResponse.json({ success: false, code: demo.error, message: bookingErrorMessage(demo.error) }, { status: 409 });
+    return NextResponse.json({ success: true, reference: demo.reference, accessKey: demo.accessKey, totalPrice: demo.totalPrice, unitPrice: demo.unitPrice, premiumSeats: demo.premiumSeats, agencyName: demo.agencyName, isDemo: true, expiresMinutes: 30 });
+  }
 
   // Comptes Mobile Money de démonstration : uniquement pour un administrateur connecté
   const staff = await optionalAgent(req);

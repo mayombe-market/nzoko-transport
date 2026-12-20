@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabase";
 import { CITY_NAMES } from "./cities";
+import { DEMO_CITIES, DEMO_TERMINALS } from "./demo";
 
 // ============================================================
 // Réseau Nzoko lu en base : villes et agences (table terminals).
@@ -32,7 +33,8 @@ let cache: Promise<Omit<Network, "ready">> | null = null;
 function loadNetwork(): Promise<Omit<Network, "ready">> {
   if (!cache) {
     cache = (async () => {
-      if (!supabase) return { cities: [], terminals: [] };
+      // Site non relié à la base : réseau de démonstration
+      if (!supabase) return { cities: DEMO_CITIES, terminals: DEMO_TERMINALS };
       const [c, t] = await Promise.all([
         supabase.from("cities").select("id, name, region").eq("is_active", true).order("name"),
         supabase.from("terminals").select("id, name, city_id").eq("is_active", true).order("name"),

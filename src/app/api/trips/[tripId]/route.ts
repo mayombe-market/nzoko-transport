@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
+import { demoTrip } from "@/lib/demo";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -18,7 +19,11 @@ export async function GET(req: NextRequest, { params }: { params: { tripId: stri
   }
 
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+  if (!supabase) {
+    const trip = demoTrip(params.tripId, from, to);
+    if (!trip) return NextResponse.json({ success: false, message: "Départ introuvable." }, { status: 404 });
+    return NextResponse.json({ success: true, demo: true, trip });
+  }
 
   const { data: d, error } = await supabase.rpc("nzk_trip_detail", { p_trip: params.tripId, p_from: from, p_to: to });
   if (error) {

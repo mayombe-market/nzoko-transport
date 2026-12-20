@@ -73,6 +73,11 @@ export default function ConfirmationPage() {
             Réservation de démonstration — exclue des revenus
           </p>
         )}
+        {data.isDemo && data.accessKey?.startsWith("demo.") && (
+          <p className="mt-2 text-sm text-gray-600">
+            Démonstration : le billet s&apos;affiche tout de suite, comme si l&apos;agence avait déjà confirmé le paiement.
+          </p>
+        )}
       </div>
 
       {/* Lien privé du billet */}

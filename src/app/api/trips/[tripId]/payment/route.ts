@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient, optionalAgent } from "@/lib/api-auth";
+import { demoPaymentInfo } from "@/lib/demo";
 
 const UUID = /^[0-9a-f-]{36}$/i;
 
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest, { params }: { params: { tripId: stri
     return NextResponse.json({ success: false, message: "Départ invalide." }, { status: 400 });
   }
   const supabase = getServiceClient();
-  if (!supabase) return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+  if (!supabase) return NextResponse.json({ success: true, demo: true, payment: demoPaymentInfo(fromTerminal, from) });
 
   const { data, error } = await supabase.rpc("nzk_trip_payment_info", {
     p_trip: params.tripId,

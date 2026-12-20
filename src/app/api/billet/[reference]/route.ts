@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceClient } from "@/lib/api-auth";
 import { normalizeReference, maskPhone } from "@/lib/public-booking";
+import { demoTicketView } from "@/lib/demo";
 
 // Données de la page billet publique (/billet/[reference]?k=clé).
 // Sans la clé d'accès secrète de la réservation : informations de base, jamais de QR.
@@ -13,7 +14,9 @@ export async function GET(req: NextRequest, { params }: { params: { reference: s
 
   const supabase = getServiceClient();
   if (!supabase) {
-    return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+    const demo = demoTicketView(reference, key);
+    if (!demo) return NextResponse.json({ success: false, message: "Billet introuvable." }, { status: 404 });
+    return NextResponse.json({ success: true, demo: true, booking: demo });
   }
 
   const { data: view, error } = await supabase.rpc("nzk_ticket_view", { p_reference: reference, p_access_key: key });

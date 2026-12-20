@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     }
     const supabase = getServiceClient();
     if (!supabase) {
-      return NextResponse.json({ success: false, message: "Service non configuré." }, { status: 503 });
+      return NextResponse.json({ success: false, message: "Site de démonstration : ouvrez votre billet avec le lien affiché après la réservation." }, { status: 404 });
     }
     const { data, error } = await supabase.rpc("nzk_booking_lookup", { p_reference: ref, p_phone: String(phone) });
     if (error) {
