@@ -44,6 +44,9 @@ export default function HomePage() {
         <Watermark className="left-1/2 top-6 sm:top-2 -translate-x-1/2 w-[340px] sm:w-[560px]" />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 text-center">
+          <p className="inline-block mb-4 rounded-full bg-accent-500 px-4 py-1 text-sm font-semibold text-night">
+            Bonjour 👋 — mise à jour du 21 décembre 2026
+          </p>
           <h1 className="font-display text-3xl sm:text-5xl font-semibold tracking-[0.12em] mb-4">
             VOYAGEZ <span className="text-accent-500">AUTREMENT</span>
           </h1>
